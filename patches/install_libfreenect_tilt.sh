@@ -45,4 +45,9 @@ else
   echo "firmware: installed $FW_DIR/audios.bin"
 fi
 
-ldconfig -p | grep -q "/usr/local/lib/libfreenect.so.0" && echo "libfreenect: /usr/local/lib/libfreenect.so.0 in the loader cache"
+if ldconfig -p | grep "/usr/local/lib/libfreenect.so.0" > /dev/null; then
+  echo "libfreenect: /usr/local/lib/libfreenect.so.0 in the loader cache"
+else
+  echo "libfreenect: /usr/local/lib/libfreenect.so.0 missing from the loader cache" >&2
+  exit 1
+fi

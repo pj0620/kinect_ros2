@@ -19,6 +19,7 @@ find_package(libfreenect REQUIRED HINTS /usr/local/share/libfreenect)
 # distro's libfreenect 0.5.x in the default path when both are installed. 0.5.x cannot move the tilt
 # motor of a model 1473 Kinect or a Kinect for Windows: those tilt through the audio device, which
 # libfreenect supports from 0.5.5 (see patches/README.md). Link the library next to the config.
+get_filename_component(FREENECT_LIBRARY_DIRS "${FREENECT_LIBRARY_DIRS}" REALPATH)
 find_library(FREENECT_LIB NAMES freenect HINTS ${FREENECT_LIBRARY_DIRS} NO_DEFAULT_PATH)
 if(NOT FREENECT_LIB)
   find_library(FREENECT_LIB NAMES freenect)
