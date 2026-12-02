@@ -126,8 +126,11 @@ void KinectRosComponent::open_device()
     fn_ctx_ = nullptr;
     fail("freenect_init failed");
   }
-  freenect_set_log_level(fn_ctx_, FREENECT_LOG_FATAL);
-  // camera and motor only: no audio subdevice, so no firmware upload re-enumerates the shared USB hub
+  freenect_set_log_level(fn_ctx_, FREENECT_LOG_ERROR);
+  // Camera and motor. On a model 1414 that is all there is. On a model 1473 or a Kinect for Windows
+  // the motor is driven through the audio device, and libfreenect (>= 0.5.5) opens that by itself
+  // when the motor is requested, uploading audios.bin into it on the first open after power-up (the
+  // audio device re-enumerates once; libfreenect waits for it). See patches/README.md.
   freenect_select_subdevices(
     fn_ctx_, static_cast<freenect_device_flags>(FREENECT_DEVICE_MOTOR | FREENECT_DEVICE_CAMERA));
 

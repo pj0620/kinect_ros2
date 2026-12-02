@@ -1,0 +1,24 @@
+--- a/src/usb_libusb10.c	2026-12-01 18:58:09.316754372 -0500
++++ b/src/usb_libusb10.c	2026-12-01 18:58:30.201109874 -0500
+@@ -354,7 +354,20 @@
+ 
+ 	// we need to do this as it is possible that the device was not closed properly in a previous session
+ 	// if we don't do this and the device wasn't closed properly - it can cause infinite hangs on LED and TILT functions
+-	libusb_reset_device(audioHandle);
++	// A device still in its bootloader (one interface: no firmware uploaded yet) has no previous
++	// session to recover from, and on some hosts (Jetson tegra-xusb) resetting it times out and
++	// drops it off the bus, so the open below fails with LIBUSB_ERROR_NO_DEVICE.
++	struct libusb_config_descriptor* audio_config = NULL;
++	int audio_interfaces = 0;
++	if (libusb_get_active_config_descriptor(audio, &audio_config) == 0 && audio_config != NULL)
++	{
++		audio_interfaces = audio_config->bNumInterfaces;
++		libusb_free_config_descriptor(audio_config);
++	}
++	if (audio_interfaces >= 2)
++	{
++		libusb_reset_device(audioHandle);
++	}
+ 	libusb_close(audioHandle);
+ 
+ 	res = libusb_open(audio, &audioHandle);

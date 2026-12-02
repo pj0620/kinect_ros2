@@ -15,6 +15,18 @@ find_package(rclcpp REQUIRED)
 # find_package(Threads REQUIRED)
 
 find_package(libfreenect REQUIRED HINTS /usr/local/share/libfreenect)
+# libfreenectConfig.cmake names the library only ("freenect"), and the linker resolves that to the
+# distro's libfreenect 0.5.x in the default path when both are installed. 0.5.x cannot move the tilt
+# motor of a model 1473 Kinect or a Kinect for Windows: those tilt through the audio device, which
+# libfreenect supports from 0.5.5 (see patches/README.md). Link the library next to the config.
+find_library(FREENECT_LIB NAMES freenect HINTS ${FREENECT_LIBRARY_DIRS} NO_DEFAULT_PATH)
+if(NOT FREENECT_LIB)
+  find_library(FREENECT_LIB NAMES freenect)
+endif()
+message(STATUS "kinect_ros2: libfreenect ${FREENECT_VERSION} at ${FREENECT_LIB}")
+if(FREENECT_VERSION VERSION_LESS 0.5.5)
+  message(WARNING "kinect_ros2: libfreenect ${FREENECT_VERSION} cannot tilt a model 1473 / Kinect for Windows")
+endif()
 find_package(OpenCV REQUIRED)
 
 find_package(sensor_msgs REQUIRED)
@@ -39,7 +51,10 @@ ament_target_dependencies(kinect_ros2_component
   image_transport
   OpenCV)
 target_link_libraries(kinect_ros2_component
-  freenect)
+  ${FREENECT_LIB})
+set_target_properties(kinect_ros2_component PROPERTIES
+  BUILD_RPATH "${FREENECT_LIBRARY_DIRS}"
+  INSTALL_RPATH "${FREENECT_LIBRARY_DIRS}")
 rclcpp_components_register_nodes(kinect_ros2_component "kinect_ros2::KinectRosComponent")
 
 add_executable(kinect_ros2_node
